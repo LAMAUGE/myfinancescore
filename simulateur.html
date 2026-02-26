@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Score d’épargne (type Nutri‑Score)</title>
+  <meta name="description" content="Score A à E type Nutri‑Score avec conseils en euros et explications de calcul." />
+  <style>
+    :root{
+      --blue:#0078d4;
+      --text:#1a1a1a;
+      --muted:#5b6470;
+      --A:#2e9e4f;
+      --B:#7ac943;
+      --C:#f4c430;
+      --D:#f39c12;
+      --E:#e5533d;
+      --shadow: 0 14px 32px rgba(0,0,0,0.08);
+      --radius: 20px;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#f4f7fb,#e6edf5);color:var(--text)}
+    header{padding:22px 16px 10px;text-align:center}
+    header h1{margin:0 0 6px;font-size:22px}
+    header p{margin:0;color:var(--muted);font-size:14px;line-height:1.35}
+    .wrap{max-width:980px;margin:0 auto;padding:12px 16px 28px}
+
+    .tabs{display:flex;gap:10px;justify-content:center;margin:10px auto 18px;flex-wrap:wrap}
+    .tab-btn{border:1px solid rgba(0,0,0,0.08);background:#fff;color:#1a1a1a;padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+    .tab-btn.active{background:var(--blue);color:#fff;border-color:transparent}
+
+    .content{display:none}
+    .content.active{display:block}
+
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:900px){.grid{grid-template-columns:1.15fr 0.85fr;align-items:start}}
+
+    .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .card h2{margin:0 0 10px;font-size:16px}
+    .hint{color:var(--muted);font-size:14px;line-height:1.4;margin:0 0 14px}
+
+    label{display:block;font-size:13px;font-weight:750;margin:12px 0 6px}
+    input{width:100%;padding:12px 12px;border-radius:14px;border:1px solid rgba(0,0,0,0.18);font-size:16px}
+
+    .btn{margin-top:14px;width:100%;padding:14px;border:none;border-radius:14px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+    .btn:active{transform:translateY(1px)}
+
+    .result{display:none;margin-top:14px}
+
+    .nutri{display:flex;gap:6px;margin:14px 0 6px}
+    .letter{flex:1;text-align:center;padding:14px 0;border-radius:12px;color:#fff;font-weight:900;opacity:.30;transform:scale(1);transition:opacity .25s ease, transform .25s ease}
+    .letter.A{background:var(--A)}
+    .letter.B{background:var(--B)}
+    .letter.C{background:var(--C);color:#2b2b2b}
+    .letter.D{background:var(--D)}
+    .letter.E{background:var(--E)}
+    .letter.active{opacity:1;transform:scale(1.03)}
+
+    .pill{display:inline-block;background:#e6f2ff;color:#005fa3;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800}
+    .amount{font-size:30px;font-weight:950;color:var(--blue);margin:8px 0 6px}
+    .msg{margin:0;color:#1f2a37;line-height:1.45}
+
+    .box{border-radius:16px;padding:14px;margin-top:12px}
+    .box.blue{background:#f2f6ff}
+    .box.green{background:#eef7ee}
+
+    .mini{margin-top:10px}
+    .mini-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+    .mini-head b{font-size:13px}
+    .mini-head span{font-size:12px;color:var(--muted)}
+    .mini-bar{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .mini-fill{height:100%;width:0%;background:var(--blue);transition:width 0.9s ease}
+
+    .kv{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-top:10px}
+    .kv div{font-size:13px;color:#1f2a37}
+
+    .how h3{margin:12px 0 6px;font-size:14px}
+    .how ul{margin:6px 0 0 18px;color:#1f2a37}
+    .how li{margin:6px 0;line-height:1.35}
+    .code{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;background:#0b1220;color:#e8eefc;padding:10px;border-radius:12px;overflow:auto;font-size:12px}
+    table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+    th,td{border:1px solid rgba(0,0,0,0.08);padding:8px;text-align:left}
+    th{background:#f6f8fc}
+
+    footer{padding:14px 16px;text-align:center;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💰 Score d’épargne (A → E)</h1>
+    <p>Un repère type Nutri‑Score : tu te situes (A à E) et tu vois <b>quoi faire</b> pour passer à la lettre supérieure.</p>
+  </header>
+
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="Navigation">
+      <button class="tab-btn active" id="tabSim" role="tab" aria-selected="true">Simulateur</button>
+      <button class="tab-btn" id="tabHow" role="tab" aria-selected="false">Comment est calculé le score ?</button>
+    </div>
+
+    <div class="content active" id="sim">
+      <div class="grid">
+        <section class="card">
+          <h2>🧮 Tes informations</h2>
+          <p class="hint">Aucune donnée n’est enregistrée. Le score dépend aussi de l’<b>âge</b> (les cibles moyen/long terme évoluent).</p>
+
+          <label for="age">Âge</label>
+          <input type="number" id="age" min="0" value="34" />
+
+          <label for="salary">Salaire mensuel net (€)</label>
+          <input type="number" id="salary" min="0" value="3000" />
+
+          <label for="precaution">Épargne de précaution (€)</label>
+          <input type="number" id="precaution" min="0" value="18000" />
+
+          <label for="mt">Épargne moyen terme (€)</label>
+          <input type="number" id="mt" min="0" value="25000" />
+
+          <label for="lt">Épargne long terme (€)</label>
+          <input type="number" id="lt" min="0" value="13000" />
+
+          <button class="btn" id="btn">Calculer mon score</button>
+
+          <div class="result" id="result">
+            <div class="nutri" aria-label="Score A à E">
+              <div class="letter A" id="L_A">A</div>
+              <div class="letter B" id="L_B">B</div>
+              <div class="letter C" id="L_C">C</div>
+              <div class="letter D" id="L_D">D</div>
+              <div class="letter E" id="L_E">E</div>
+            </div>
+
+            <div class="box blue">
+              <span class="pill">🎯 Action prioritaire</span>
+              <div class="amount" id="amount">—</div>
+              <p class="msg" id="message">—</p>
+            </div>
+
+            <div class="box green">
+              <div class="mini">
+                <div class="mini-head">
+                  <b>➡️ Pour passer à la lettre supérieure</b>
+                  <span id="targetLabel">—</span>
+                </div>
+                <div class="mini-bar" aria-label="Progression vers la lettre cible">
+                  <div class="mini-fill" id="miniFill"></div>
+                </div>
+                <p class="msg" id="nextStep" style="margin-top:10px">—</p>
+              </div>
+            </div>
+
+            <div class="kv" aria-label="Rappels de cibles">
+              <div><b>Cibles (selon âge)</b></div><div id="targets" style="text-align:right"></div>
+              <div>Précaution visée</div><div id="precTarget" style="text-align:right"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="card">
+          <h2>📌 Repères simples</h2>
+          <p class="hint"><b>Précaution</b> : vise <b>3 à 6 mois</b> de salaire. Au‑delà, le surplus peut être réalloué.</p>
+          <p class="hint"><b>MT/LT</b> : les cibles dépendent de l’âge (plus on est jeune, plus le long terme peut être élevé ; ensuite, il diminue progressivement).</p>
+          <p class="hint">Le simulateur privilégie la <b>réallocation</b> (déplacer l’épargne existante) avant de proposer d’<b>ajouter</b> de l’argent.</p>
+        </aside>
+      </div>
+    </div>
+
+    <div class="content" id="how">
+      <div class="grid">
+        <section class="card how" style="grid-column:1/-1">
+          <h2>📚 Comment est calculé le score ?</h2>
+          <p class="hint">Le score reprend une logique « 3 poches » : <b>précaution</b> (sécurité), <b>moyen terme</b> (projets), <b>long terme</b> (futur). Les cibles MT/LT évoluent avec l’<b>âge</b>.</p>
+
+          <h3>1) Règle de précaution (sécurité)</h3>
+          <ul>
+            <li><b>Min</b> : 3 mois de salaire</li>
+            <li><b>Max</b> : 6 mois de salaire (le surplus peut être réalloué)</li>
+          </ul>
+
+          <h3>2) Cibles MT / LT selon l’âge</h3>
+          <p class="hint">Ces seuils proviennent de la table « Paramètres » du fichier Excel.</p>
+          <div id="paramTable"></div>
+
+          <h3>3) Formules (en clair)</h3>
+          <div class="code">
+Épargne totale = précaution + MT + LT
+
+Seuil précaution min = 3 × salaire_mensuel
+Seuil précaution max = 6 × salaire_mensuel
+
+Ratio MT = MT / épargne_totale
+Ratio LT = LT / épargne_totale
+
+Cibles MT/LT = selon tranche d’âge (voir tableau)
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Outil pédagogique – aucune donnée n’est conservée.</footer>
+
+<script>
+(function(){
+  const PARAMS = [{"age_min": 0.0, "lt_min": 0.5, "lt_max": 0.7, "mt_min": 0.2, "mt_max": 0.3}, {"age_min": 30.0, "lt_min": 0.4, "lt_max": 0.55, "mt_min": 0.3, "mt_max": 0.4}, {"age_min": 40.0, "lt_min": 0.3, "lt_max": 0.4, "mt_min": 0.35, "mt_max": 0.4}, {"age_min": 50.0, "lt_min": 0.2, "lt_max": 0.3, "mt_min": 0.4, "mt_max": 0.45}, {"age_min": 60.0, "lt_min": 0.15, "lt_max": 0.25, "mt_min": 0.4, "mt_max": 0.45}];
+
+  const tabSim = document.getElementById('tabSim');
+  const tabHow = document.getElementById('tabHow');
+  const sim = document.getElementById('sim');
+  const how = document.getElementById('how');
+
+  function setTab(which){
+    const simOn = which==='sim';
+    tabSim.classList.toggle('active', simOn);
+    tabHow.classList.toggle('active', !simOn);
+    tabSim.setAttribute('aria-selected', simOn ? 'true':'false');
+    tabHow.setAttribute('aria-selected', !simOn ? 'true':'false');
+    sim.classList.toggle('active', simOn);
+    how.classList.toggle('active', !simOn);
+  }
+  tabSim.addEventListener('click', ()=>setTab('sim'));
+  tabHow.addEventListener('click', ()=>setTab('how'));
+
+  function renderParamTable(){
+    let html = '<table><thead><tr><th>Âge ≥</th><th>LT min</th><th>LT max</th><th>MT min</th><th>MT max</th></tr></thead><tbody>';
+    PARAMS.forEach(r=>{
+      html += `<tr><td>${r.age_min}</td><td>${(r.lt_min*100).toFixed(0)}%</td><td>${(r.lt_max*100).toFixed(0)}%</td><td>${(r.mt_min*100).toFixed(0)}%</td><td>${(r.mt_max*100).toFixed(0)}%</td></tr>`;
+    });
+    html += '</tbody></table>';
+    document.getElementById('paramTable').innerHTML = html;
+  }
+  renderParamTable();
+
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const euro = (n) => (Math.round(n)).toLocaleString('fr-FR') + ' €';
+
+  function setActiveLetter(letter){
+    ['A','B','C','D','E'].forEach(L=>{
+      document.getElementById('L_'+L).classList.toggle('active', L===letter);
+    });
+  }
+
+  function distanceToBand(x, lo, hi){
+    if (x < lo) return lo - x;
+    if (x > hi) return x - hi;
+    return 0;
+  }
+
+  function paramsForAge(age){
+    let chosen = PARAMS[0];
+    for (let i=0;i<PARAMS.length;i++){
+      if (age >= PARAMS[i].age_min) chosen = PARAMS[i];
+    }
+    return chosen;
+  }
+
+  function compute(){
+    const age = Number(document.getElementById('age').value || 0);
+    const salaire = Number(document.getElementById('salary').value || 0);
+    const precaution = Number(document.getElementById('precaution').value || 0);
+    const mt = Number(document.getElementById('mt').value || 0);
+    const lt = Number(document.getElementById('lt').value || 0);
+
+    const total = precaution + mt + lt;
+    const minPrec = 3 * salaire;
+    const maxPrec = 6 * salaire;
+
+    const p = paramsForAge(age);
+    const MT_MIN = p.mt_min, MT_MAX = p.mt_max;
+    const LT_MIN = p.lt_min, LT_MAX = p.lt_max;
+
+    const ratioMT = total > 0 ? mt / total : 0;
+    const ratioLT = total > 0 ? lt / total : 0;
+
+    // recap targets
+    document.getElementById('targets').textContent = `MT ${euro(MT_MIN*total)} à ${euro(MT_MAX*total)} • LT ${euro(LT_MIN*total)} à ${euro(LT_MAX*total)}`;
+    document.getElementById('precTarget').textContent = salaire>0 ? `${euro(minPrec)} à ${euro(maxPrec)}` : '3 à 6 mois de salaire';
+
+    let score = 'C', amountTxt='—', msg='', next='', target='', prog=0;
+
+    if (salaire > 0 && total < salaire){
+      score = 'E';
+      const need = salaire - total;
+      amountTxt = euro(need);
+      msg = 'à ajouter pour atteindre un premier matelas (1 mois de salaire).';
+      target = 'Objectif : passer en D';
+      next = `Atteindre au moins ${euro(salaire)} d’épargne totale.`;
+      prog = clamp(total / salaire, 0, 1);
+    }
+    else if (salaire > 0 && precaution < minPrec){
+      score = 'D';
+      const need = minPrec - precaution;
+      amountTxt = euro(need);
+      msg = 'à ajouter en précaution pour atteindre 3 mois (sécurité).';
+      target = 'Objectif : passer en C';
+      next = `Atteindre ${euro(minPrec)} en épargne de précaution (3 mois).`;
+      prog = clamp(precaution / minPrec, 0, 1);
+    }
+    else if (salaire > 0 && precaution > maxPrec){
+      score = 'C';
+      const surplus = precaution - maxPrec;
+      amountTxt = euro(surplus);
+      const dest = (ratioMT < MT_MAX) ? 'moyen terme' : 'long terme';
+      msg = `à réallouer depuis ta précaution vers le ${dest}.`;
+      target = 'Objectif : passer en B';
+      next = `Ramener la précaution à ${euro(maxPrec)} (6 mois max), puis optimiser MT/LT.`;
+      prog = clamp(maxPrec / precaution, 0, 1);
+    }
+    else {
+      const mtOk = ratioMT >= MT_MIN && ratioMT <= MT_MAX;
+      const ltOk = ratioLT >= LT_MIN && ratioLT <= LT_MAX;
+      const precOk = (salaire>0) ? (precaution >= minPrec && precaution <= maxPrec) : true;
+
+      if (precOk && mtOk && ltOk){
+        score = 'A';
+        amountTxt = '0 €';
+        msg = 'Aucune action nécessaire : ton épargne est bien répartie.';
+        target = 'Objectif : rester en A';
+        next = 'Maintenir cet équilibre dans le temps (et l’ajuster si tes projets changent).';
+        prog = 1;
+      } else {
+        const dist = distanceToBand(ratioMT, MT_MIN, MT_MAX) + distanceToBand(ratioLT, LT_MIN, LT_MAX);
+        score = (dist <= 0.08) ? 'B' : 'C';
+
+        const surplusMT = Math.max(0, mt - (MT_MAX * total));
+        const missingLT = Math.max(0, (LT_MIN * total) - lt);
+        const realloc = Math.min(surplusMT, missingLT);
+
+        if (realloc > 0.5){
+          amountTxt = euro(realloc);
+          msg = 'à réallouer du moyen terme vers le long terme (optimisation).';
+        } else if (missingLT > 0.5){
+          amountTxt = euro(missingLT);
+          msg = 'à renforcer en long terme (si tu ne peux pas réallouer suffisamment).';
+        } else if (ratioMT < MT_MIN){
+          const needMT = (MT_MIN * total) - mt;
+          amountTxt = euro(Math.max(0, needMT));
+          msg = 'à renforcer côté moyen terme pour financer tes projets.';
+        } else {
+          amountTxt = '0 €';
+          msg = 'à ajuster progressivement (petits mouvements réguliers).';
+        }
+
+        if (score === 'C'){
+          target = 'Objectif : passer en B';
+          if (ratioLT < LT_MIN){
+            next = `Viser au moins ${euro(LT_MIN*total)} en long terme (de préférence via réallocation).`;
+            prog = clamp(ratioLT / LT_MIN, 0, 1);
+          } else if (ratioMT > MT_MAX){
+            next = `Ramener le moyen terme à ${euro(MT_MAX*total)} maximum, au profit du long terme.`;
+            prog = clamp(MT_MAX / ratioMT, 0, 1);
+          } else if (ratioMT < MT_MIN){
+            next = `Atteindre au moins ${euro(MT_MIN*total)} en moyen terme pour garder des projets finançables.`;
+            prog = clamp(ratioMT / MT_MIN, 0, 1);
+          } else {
+            next = 'Affiner la répartition entre moyen et long terme.';
+            prog = clamp(1 - dist/0.25, 0, 1);
+          }
+        } else {
+          target = 'Objectif : passer en A';
+          next = `Se rapprocher des cibles âge : MT ${euro(MT_MIN*total)}–${euro(MT_MAX*total)} et LT ${euro(LT_MIN*total)}–${euro(LT_MAX*total)}, tout en gardant ${euro(minPrec)}–${euro(maxPrec)} de précaution.`;
+          prog = clamp(1 - dist/0.25, 0, 1);
+        }
+      }
+    }
+
+    document.getElementById('result').style.display = 'block';
+    setActiveLetter(score);
+    document.getElementById('amount').textContent = amountTxt;
+    document.getElementById('message').textContent = msg;
+    document.getElementById('nextStep').textContent = next;
+    document.getElementById('targetLabel').textContent = target + ' • ' + Math.round(prog*100) + '%';
+
+    const fill = document.getElementById('miniFill');
+    fill.style.width = '0%';
+    setTimeout(()=>{ fill.style.width = Math.round(prog*100) + '%'; }, 50);
+  }
+
+  document.getElementById('btn').addEventListener('click', compute);
+})();
+</script>
+</body>
+</html>
